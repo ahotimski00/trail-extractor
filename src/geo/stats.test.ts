@@ -27,6 +27,7 @@ const trail = (
     access: null,
     sac_scale: null,
     trail_visibility: null,
+    routes: null,
     length_km,
   },
 });
@@ -57,6 +58,14 @@ describe('lineLengthKm', () => {
 describe('summarizeTrails', () => {
   const summary = summarizeTrails(trails);
 
+  it('lists distinct route names across trails', () => {
+    const withRoutes = [
+      { ...trails[0]!, properties: { ...trails[0]!.properties, routes: 'Ridge Route; AL' } },
+      { ...trails[1]!, properties: { ...trails[1]!.properties, routes: 'Ridge Route' } },
+    ];
+    expect(summarizeTrails(withRoutes).routes).toEqual(['AL', 'Ridge Route']);
+  });
+
   it('totals length, segments and distinct names', () => {
     expect(summary.totalKm).toBeCloseTo(10.6, 6);
     expect(summary.count).toBe(5);
@@ -85,6 +94,7 @@ describe('summarizeTrails', () => {
       count: 0,
       namedCount: 0,
       totalKm: 0,
+      routes: [],
       byType: [],
       bySurface: [],
     });

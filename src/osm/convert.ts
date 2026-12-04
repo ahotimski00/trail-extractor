@@ -36,6 +36,32 @@ function toCoordinates(geometry: unknown): Position[] {
 }
 
 /**
+ * Route names per way id, from route relations in the response (`out body;` lists members).
+ * Relations without a name fall back to their ref (e.g. "AT").
+ */
+export function routeNamesByWay(elements: unknown[]): Map<number, string> {
+  const byWay = new Map<number, Set<string>>();
+  for (const element of elements) {
+    if (!isObject(element) || element.type !== 'relation' || !Array.isArray(element.members)) {
+      continue;
+    }
+    const tags = isObject(element.tags) ? element.tags : {};
+    const name = tag(tags, 'name') ?? tag(tags, 'ref');
+    if (!name) continue;
+    for (const member of element.members) {
+      if (isObject(member) && member.type === 'way' && typeof member.ref === 'number') {
+        const names = byWay.get(member.ref) ?? new Set<string>();
+        names.add(name);
+        byWay.set(member.ref, names);
+      }
+    }
+  }
+  return new Map(
+    [...byWay].map(([id, names]) => [id, [...names].sort((a, b) => a.localeCompare(b)).join('; ')]),
+  );
+}
+
+/**
  * Convert an Overpass `out geom;` JSON response to GeoJSON trail features.
  *
  * Only ways with a known trail highway value and at least two coordinates are kept.
@@ -50,6 +76,7 @@ export function overpassToGeoJson(response: unknown): TrailCollection {
     throw new OverpassRuntimeError(response.remark);
   }
 
+  const routes = routeNamesByWay(response.elements);
   const seen = new Set<number>();
   const features: TrailFeature[] = [];
   for (const element of response.elements) {
@@ -74,6 +101,7 @@ export function overpassToGeoJson(response: unknown): TrailCollection {
         access: tag(tags, 'access'),
         sac_scale: tag(tags, 'sac_scale'),
         trail_visibility: tag(tags, 'trail_visibility'),
+        routes: routes.get(element.id) ?? null,
         length_km: lineLengthKm(geometry),
       },
     });

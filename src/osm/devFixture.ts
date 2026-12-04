@@ -32,5 +32,18 @@ export function syntheticOverpassResponse(aoi: AoiGeometry, count = 60): unknown
     if (i % 3 !== 0) tags.name = `Sample Trail ${i + 1}`;
     return { type: 'way', id: 900_000 + i, geometry, tags };
   });
-  return { version: 0.6, generator: 'synthetic dev fixture', elements };
+  const relations = [
+    { name: 'Sample Ridge Route', ways: [0, 3, 6, 9] },
+    { name: 'Coastal Loop', ways: [1, 9, 17] },
+  ].map((route, i) => ({
+    type: 'relation',
+    id: 800_000 + i,
+    members: route.ways.map((w) => ({ type: 'way', ref: 900_000 + w, role: '' })),
+    tags: { type: 'route', route: 'hiking', name: route.name },
+  }));
+  return {
+    version: 0.6,
+    generator: 'synthetic dev fixture',
+    elements: [...elements, ...relations],
+  };
 }

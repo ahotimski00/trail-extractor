@@ -80,7 +80,10 @@ Searches run in [`useTrailQuery`](../src/state/useTrailQuery.ts):
    or unmounting aborts the previous one with the reason `superseded`; the Cancel button
    aborts with `user-cancel`. Only a user cancel shows "Search cancelled".
 2. [`buildTrailQuery`](../src/osm/query.ts) writes the Overpass QL. The area goes into a
-   `poly:` filter, which wants `lat lon` pairs. Detailed boundaries are simplified to 200
+   `poly:` filter, which wants `lat lon` pairs. The ways are saved in a named set
+   (`->.trails`) and returned with `out geom;`; then `rel(bw.trails)` finds the hiking route
+   relations that contain them, returned with `out body;` (tags and member list, no
+   geometry), so each way can be labeled with its route names. Detailed boundaries are simplified to 200
    vertices and grown outward by the simplification tolerance
    ([`queryRings`](../src/geo/queryPolygon.ts)), so the query never misses a trail near
    the edge.
@@ -118,7 +121,11 @@ initial page load.
   must be longitude/latitude, as RFC 7946 requires.
 
 Both end in [`aoiFromFeatures`](../src/upload/aoiFromFeatures.ts), which keeps polygons
-only, unions several into one area, and normalizes ring order. Every failure is an
+only, unions several into one area, and normalizes ring order. When there are several
+polygons it also returns them as parts (one per feature, or one per piece of a single
+multipart feature, labeled from a name-like attribute). The reducer keeps them in
+`aoi.choices`, and the `aoi/choose` action swaps the AOI between the merged area and one
+part. Every failure is an
 `UploadError` with a sentence written for the person who uploaded the file.
 
 ## Downloads
@@ -130,7 +137,9 @@ splitting characters, and 10-character field names made unique by
 adds the trails and the optional AOI as separate shapefiles (one geometry type each) with
 `.prj` and `.cpg` files and a `README.txt` that carries the license and the full field
 names. [`buildGeoJsonExport`](../src/export/geojsonExport.ts) writes the same attributes
-as GeoJSON.
+as GeoJSON, and [`buildKmlExport`](../src/export/kmlExport.ts) writes KML for Google Earth:
+one folder per trail type, line styles matching the map colors, and the license in the
+document description.
 
 ## Tests
 

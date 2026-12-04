@@ -1,4 +1,4 @@
-import type { Aoi, AoiGeometry, AoiSource } from '../types/aoi';
+import type { Aoi, AoiGeometry, AoiPart, AoiSource } from '../types/aoi';
 import type { TrailFeature } from '../types/trails';
 import type { UnitSystem } from '../types/units';
 import { NO_FILTERS } from './filters';
@@ -33,7 +33,10 @@ export type AppAction =
       name: string;
       geometry: AoiGeometry;
       warnings?: string[];
+      /** Polygons the user can pick instead of the merged geometry (uploads only). */
+      parts?: AoiPart[];
     }
+  | { type: 'aoi/choose'; index: number | null }
   | { type: 'aoi/clear' }
   | { type: 'units/set'; units: UnitSystem }
   | { type: 'tracks/set'; includeTracks: boolean }
@@ -60,24 +63,50 @@ export function createInitialState(overpassUrl: string): AppState {
   };
 }
 
+/** Replace the AOI; a new area invalidates any results for the old one. */
+function withAoi(state: AppState, aoi: Omit<Aoi, 'id' | 'areaKm2'>): AppState {
+  return {
+    ...state,
+    nextAoiId: state.nextAoiId + 1,
+    aoi: { ...aoi, id: state.nextAoiId, areaKm2: aoiAreaKm2(aoi.geometry) },
+    query: { status: 'idle' },
+    trails: null,
+  };
+}
+
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
-    case 'aoi/set':
-      // A new area invalidates any results for the old one.
-      return {
-        ...state,
-        nextAoiId: state.nextAoiId + 1,
-        aoi: {
-          id: state.nextAoiId,
-          source: action.source,
-          name: action.name,
-          geometry: action.geometry,
-          areaKm2: aoiAreaKm2(action.geometry),
-          warnings: action.warnings ?? [],
-        },
-        query: { status: 'idle' },
-        trails: null,
-      };
+    case 'aoi/set': {
+      const parts = action.parts ?? [];
+      return withAoi(state, {
+        source: action.source,
+        name: action.name,
+        geometry: action.geometry,
+        warnings: action.warnings ?? [],
+        ...(parts.length >= 2 && {
+          choices: {
+            baseName: action.name,
+            merged: action.geometry,
+            mergedAreaKm2: aoiAreaKm2(action.geometry),
+            parts,
+            selected: null,
+          },
+        }),
+      });
+    }
+    case 'aoi/choose': {
+      const choices = state.aoi?.choices;
+      if (!state.aoi || !choices) return state;
+      const part = action.index === null ? null : choices.parts[action.index];
+      if (action.index !== null && !part) return state;
+      return withAoi(state, {
+        source: state.aoi.source,
+        name: part ? `${choices.baseName}: ${part.label}` : choices.baseName,
+        geometry: part ? part.geometry : choices.merged,
+        warnings: state.aoi.warnings,
+        choices: { ...choices, selected: action.index },
+      });
+    }
     case 'aoi/clear':
       return { ...state, aoi: null, query: { status: 'idle' }, trails: null };
     case 'units/set':

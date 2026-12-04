@@ -24,6 +24,7 @@ const trail = (coordinates: Position[], id = 1): TrailFeature => ({
     access: null,
     sac_scale: null,
     trail_visibility: null,
+    routes: null,
     length_km: 999,
   },
 });

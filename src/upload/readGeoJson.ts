@@ -25,7 +25,7 @@ function toFeatures(json: Json): Feature<Geometry | null>[] {
     return json.features.filter(isObject).map((f) => ({
       type: 'Feature',
       geometry: isGeometry(f.geometry) ? f.geometry : null,
-      properties: {},
+      properties: isObject(f.properties) ? f.properties : {},
     }));
   }
   if (json.type === 'Feature') {

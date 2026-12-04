@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import '@esri/calcite-components/components/calcite-button';
 import '@esri/calcite-components/components/calcite-loader';
 import '@esri/calcite-components/components/calcite-notice';
+import '@esri/calcite-components/components/calcite-option';
+import '@esri/calcite-components/components/calcite-select';
 import { MAX_AOI_KM2 } from '../config';
 import { checkAoiArea } from '../geo/area';
 import { formatArea, formatAreaShort } from '../geo/format';
@@ -16,6 +18,7 @@ interface AreaSectionProps {
   upload: UploadStatus;
   onDraw: (tool: DrawTool) => void;
   onUpload: (file: File) => void;
+  onChoosePart: (index: number | null) => void;
   onDismissUploadError: () => void;
   onClear: () => void;
 }
@@ -33,6 +36,7 @@ export function AreaSection({
   upload,
   onDraw,
   onUpload,
+  onChoosePart,
   onDismissUploadError,
   onClear,
 }: AreaSectionProps) {
@@ -108,6 +112,29 @@ export function AreaSection({
               <br />
               {formatArea(aoi.areaKm2, units)}
             </p>
+            {aoi.choices && (
+              <calcite-label className="part-picker">
+                Area to use
+                <calcite-select
+                  label="Area to use"
+                  scale="s"
+                  value={aoi.choices.selected === null ? 'all' : String(aoi.choices.selected)}
+                  oncalciteSelectChange={(event) => {
+                    const value = event.target.value;
+                    onChoosePart(value === 'all' ? null : Number(value));
+                  }}
+                >
+                  <calcite-option value="all">
+                    All polygons, merged ({formatAreaShort(aoi.choices.mergedAreaKm2, units)})
+                  </calcite-option>
+                  {aoi.choices.parts.map((part, i) => (
+                    <calcite-option key={part.label} value={String(i)}>
+                      {part.label} ({formatAreaShort(part.areaKm2, units)})
+                    </calcite-option>
+                  ))}
+                </calcite-select>
+              </calcite-label>
+            )}
             {!check.ok && check.reason === 'too-large' && (
               <calcite-notice open kind="danger" icon="exclamation-mark-triangle" scale="s">
                 <div slot="message">

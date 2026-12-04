@@ -16,6 +16,7 @@ export interface TrailExportProperties {
   access: string | null;
   sac_scale: string | null;
   trail_visibility: string | null;
+  routes: string | null;
   length_km: number;
   length_mi: number;
   osm_url: string;
@@ -53,6 +54,7 @@ export function trailExportProperties(trail: TrailFeature): TrailExportPropertie
     access: p.access,
     sac_scale: p.sac_scale,
     trail_visibility: p.trail_visibility,
+    routes: p.routes,
     length_km: round(p.length_km, 3),
     length_mi: round(p.length_km / KM_PER_MI, 3),
     osm_url: `https://www.openstreetmap.org/way/${p.osm_id}`,

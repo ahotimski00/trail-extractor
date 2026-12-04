@@ -50,8 +50,10 @@ describe('buildTrailQuery', () => {
         '[out:json][timeout:90];',
         '(',
         '  way["highway"~"^(path|footway|bridleway|cycleway|steps)$"](poly:"44.300000 -68.300000 44.300000 -68.200000 44.400000 -68.200000 44.400000 -68.300000");',
-        ');',
-        'out geom;',
+        ')->.trails;',
+        '.trails out geom;',
+        'rel(bw.trails)["type"="route"]["route"~"^(hiking|foot|walking)$"];',
+        'out body;',
       ].join('\n'),
     );
   });

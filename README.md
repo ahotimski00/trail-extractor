@@ -1,7 +1,7 @@
 # Trail Extractor
 
 Find every OpenStreetMap trail inside an area, see the trails on a map with summary
-statistics, and download them as GeoJSON or a shapefile. Built for land trust and
+statistics, and download them as GeoJSON, a shapefile or KML. Built for land trust and
 conservation staff who plan trail access and recreation on their properties.
 
 **Live app:** https://ahotimski00.github.io/trail-extractor/
@@ -16,19 +16,22 @@ never leave your computer.
 
 - **Define an area three ways:** draw a polygon or rectangle on the map, upload a zipped
   shapefile, or upload GeoJSON. The size updates live while you draw, and areas over
-  2,500 km² (965 mi²) are flagged before you search.
+  2,500 km² (965 mi²) are flagged before you search. When a file holds several polygons
+  (parcels, or a park in separate pieces), use them all merged or pick one.
 - **Find trails** tagged in OpenStreetMap as paths, footways, bridleways, cycleways and
   steps, with an option to include tracks (unpaved farm and forest roads).
 - **Clip to the exact boundary.** Trails that cross your property line are cut at it, so
   lengths count only what is inside.
 - **Review them on the map,** styled by type, with a popup for each trail (surface,
-  access, difficulty, visibility and a link to the OpenStreetMap record).
-- **Summarize:** total length in miles or kilometers, segment and named-trail counts, and
-  length by trail type and by surface.
+  access, difficulty, visibility, the hiking routes it belongs to, and a link to the
+  OpenStreetMap record).
+- **Summarize:** total length in miles or kilometers, segment and named-trail counts, the
+  named hiking routes that pass through, and length by trail type and by surface.
 - **Filter** by trail type or to named trails only. The map, statistics and downloads all
   use the same filtered list.
-- **Download** GeoJSON or a zipped shapefile, with the area boundary included if you want
-  it. Every download carries the OpenStreetMap license.
+- **Download** GeoJSON, a zipped shapefile or KML (for Google Earth, styled and grouped by
+  trail type), with the area boundary included if you want it. Every download carries the
+  OpenStreetMap license.
 
 ## Try it with the sample boundary
 
@@ -94,7 +97,8 @@ rejected, the app falls back to OpenStreetMap tiles and says so.
 - Trail data © OpenStreetMap contributors, available under the
   [Open Database License](https://www.openstreetmap.org/copyright). The license travels
   with every download: a `README.txt` in the shapefile zip, and top-level members plus a
-  `source` property on each feature in GeoJSON. Credit OpenStreetMap contributors when you
+  `source` property on each feature in GeoJSON, and the document description plus a
+  `source` value on each placemark in KML. Credit OpenStreetMap contributors when you
   share or publish the data.
 - The sample boundary comes from the National Park Service Land Resources Division and is
   in the public domain. As published, one of its rings crosses itself; it is included
@@ -130,4 +134,3 @@ not survey grade.
 - Elevation profiles and total climb per trail
 - Finding trail gaps and connections between neighboring properties
 - Export to ArcGIS Online as a hosted feature layer
-- KML download and names of hiking route relations

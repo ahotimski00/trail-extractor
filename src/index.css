@@ -297,3 +297,13 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.routes-line {
+  font-size: 0.8125rem;
+  margin: 0 0 0.25rem;
+}
+
+.part-picker {
+  --calcite-label-margin-bottom: 0;
+  font-size: 0.8125rem;
+}

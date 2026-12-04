@@ -30,6 +30,7 @@ const FIELDS = [
   new Field({ name: 'access', type: 'string', alias: 'Access' }),
   new Field({ name: 'sac_scale', type: 'string', alias: 'Difficulty', domain: sacDomain }),
   new Field({ name: 'trail_visibility', type: 'string', alias: 'Trail visibility' }),
+  new Field({ name: 'routes', type: 'string', alias: 'Hiking routes' }),
   new Field({ name: 'length_km', type: 'double', alias: 'Length in area (km)' }),
 ];
 
@@ -76,12 +77,14 @@ const popupTemplate = new PopupTemplate({
       expression: tagOrNote('sac_scale', true),
     },
     { name: 'visibility', title: 'Trail visibility', expression: tagOrNote('trail_visibility') },
+    { name: 'routes', title: 'Hiking routes', expression: 'DefaultValue($feature.routes, "None")' },
   ],
   content: [
     {
       type: 'fields',
       fieldInfos: [
         { fieldName: 'highway', label: 'Type' },
+        { fieldName: 'expression/routes', label: 'Hiking routes' },
         { fieldName: 'expression/length', label: 'Length in area' },
         { fieldName: 'expression/surface', label: 'Surface' },
         { fieldName: 'expression/access', label: 'Access' },

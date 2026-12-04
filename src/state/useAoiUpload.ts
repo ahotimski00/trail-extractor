@@ -32,6 +32,7 @@ export function useAoiUpload(dispatch: Dispatch<AppAction>) {
             name: stripExtension(file.name),
             geometry: result.geometry,
             warnings: result.warnings,
+            parts: result.parts,
           });
           setUpload({ status: 'idle' });
         } catch (error) {

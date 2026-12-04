@@ -36,6 +36,12 @@ export function StatsSection({ trails, units }: StatsSectionProps) {
           </span>
         </div>
       </div>
+      {summary.routes.length > 0 && (
+        <p className="routes-line">
+          <strong>Hiking routes:</strong> {summary.routes.slice(0, 8).join(', ')}
+          {summary.routes.length > 8 && ` and ${summary.routes.length - 8} more`}
+        </p>
+      )}
       <Suspense fallback={<calcite-loader inline label="Loading charts" />}>
         <LengthBarChart
           title="Length by trail type"

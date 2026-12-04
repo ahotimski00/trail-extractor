@@ -13,6 +13,8 @@ export interface TrailProperties {
   access: string | null;
   sac_scale: string | null;
   trail_visibility: string | null;
+  /** Names of hiking/foot route relations this way belongs to, joined with "; ". */
+  routes: string | null;
   /** Length inside the AOI in kilometers (spherical, via Turf). */
   length_km: number;
 }

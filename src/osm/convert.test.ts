@@ -29,9 +29,18 @@ describe('overpassToGeoJson', () => {
       access: null,
       sac_scale: 'mountain_hiking',
       trail_visibility: 'good',
+      routes: 'AL; Ridge Route',
     });
     expect(result.features[1]!.properties.name).toBeNull();
     expect(result.features[1]!.properties.access).toBe('yes');
+  });
+
+  it('attaches route names from relations, falling back to ref and skipping unnamed ones', () => {
+    expect(result.features.map((f) => f.properties.routes)).toEqual([
+      'AL; Ridge Route',
+      'AL',
+      null,
+    ]);
   });
 
   it('records each way’s length in kilometers', () => {

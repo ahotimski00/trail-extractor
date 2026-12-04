@@ -54,6 +54,31 @@
     },
     { "type": "node", "id": 7, "lat": 44.3, "lon": -68.2 },
     {
+      "type": "relation",
+      "id": 5001,
+      "members": [
+        { "type": "way", "ref": 1001, "role": "" },
+        { "type": "way", "ref": 9999, "role": "" },
+        { "type": "node", "ref": 7, "role": "guidepost" }
+      ],
+      "tags": { "type": "route", "route": "hiking", "name": "Ridge Route" }
+    },
+    {
+      "type": "relation",
+      "id": 5002,
+      "members": [
+        { "type": "way", "ref": 1001, "role": "" },
+        { "type": "way", "ref": 1002, "role": "" }
+      ],
+      "tags": { "type": "route", "route": "foot", "ref": "AL" }
+    },
+    {
+      "type": "relation",
+      "id": 5003,
+      "members": [{ "type": "way", "ref": 1003, "role": "" }],
+      "tags": { "type": "route", "route": "hiking" }
+    },
+    {
       "type": "way",
       "id": 1001,
       "geometry": [

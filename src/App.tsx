@@ -71,6 +71,7 @@ export function App() {
               upload={upload}
               onDraw={handleDraw}
               onUpload={(file) => void readFile(file)}
+              onChoosePart={(index) => dispatch({ type: 'aoi/choose', index })}
               onDismissUploadError={dismiss}
               onClear={handleClear}
             />

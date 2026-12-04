@@ -1,7 +1,8 @@
 import { featureCollection, union } from '@turf/turf';
 import type { Feature, Geometry, MultiPolygon, Polygon, Position } from 'geojson';
 import { geoJsonToRings, ringsToGeoJson } from '../geo/rings';
-import type { AoiGeometry } from '../types/aoi';
+import { aoiAreaKm2 } from '../geo/area';
+import type { AoiGeometry, AoiPart } from '../types/aoi';
 import { UploadError } from './UploadError';
 import type { AoiUpload } from './UploadError';
 
@@ -41,10 +42,82 @@ function polygonsOf(geometry: Geometry): Polygon[] {
   return [];
 }
 
+/** Most polygons offered for picking; larger uploads list their biggest polygons. */
+export const MAX_PARTS = 50;
+
+/** Attribute keys tried, in order, when naming a polygon in the picker. */
+const LABEL_KEYS = [/^(name|title|label)$/i, /name/i, /(^|_)id$/i];
+
+/** A readable label for a feature: a name-like attribute, or "Polygon N". */
+export function featureLabel(properties: Feature['properties'], index: number): string {
+  for (const pattern of LABEL_KEYS) {
+    for (const [key, value] of Object.entries(properties ?? {})) {
+      if (!pattern.test(key)) continue;
+      if (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) {
+        return String(value).trim().slice(0, 60);
+      }
+    }
+  }
+  return `Polygon ${index + 1}`;
+}
+
+const normalize = (geometry: Polygon | MultiPolygon): AoiGeometry | null =>
+  ringsToGeoJson(geoJsonToRings(geometry));
+
+const asGeometry = (polygons: Polygon[]): Polygon | MultiPolygon =>
+  polygons.length === 1
+    ? polygons[0]!
+    : { type: 'MultiPolygon', coordinates: polygons.map((p) => p.coordinates) };
+
+/** Give repeated labels a counter so every option in the picker is distinct. */
+function dedupeLabels(parts: AoiPart[]): AoiPart[] {
+  const seen = new Map<string, number>();
+  return parts.map((part) => {
+    const n = (seen.get(part.label) ?? 0) + 1;
+    seen.set(part.label, n);
+    return n === 1 ? part : { ...part, label: `${part.label} (${n})` };
+  });
+}
+
+/**
+ * Polygons the user may pick from instead of the merged area: one per feature when the file
+ * has several polygon features, otherwise one per separate piece of a single multipart
+ * feature (largest first). Empty when there is nothing to choose.
+ */
+function pickableParts(
+  polygonFeatures: { properties: Feature['properties']; polygons: Polygon[] }[],
+  merged: AoiGeometry,
+): AoiPart[] {
+  let parts: AoiPart[];
+  if (polygonFeatures.length >= 2) {
+    parts = polygonFeatures.flatMap((f, i) => {
+      const geometry = normalize(asGeometry(f.polygons));
+      return geometry
+        ? [{ label: featureLabel(f.properties, i), geometry, areaKm2: aoiAreaKm2(geometry) }]
+        : [];
+    });
+    if (parts.length > MAX_PARTS) {
+      parts = [...parts].sort((a, b) => b.areaKm2 - a.areaKm2).slice(0, MAX_PARTS);
+    }
+  } else if (merged.type === 'MultiPolygon' && merged.coordinates.length >= 2) {
+    parts = merged.coordinates
+      .map((coordinates): Polygon => ({ type: 'Polygon', coordinates }))
+      .map((geometry) => ({ geometry, areaKm2: aoiAreaKm2(geometry) }))
+      .sort((a, b) => b.areaKm2 - a.areaKm2)
+      .slice(0, MAX_PARTS)
+      .map((p, i) => ({ label: `Part ${i + 1}`, ...p }));
+  } else {
+    return [];
+  }
+  parts = parts.filter((p) => p.areaKm2 > 0);
+  return parts.length >= 2 ? dedupeLabels(parts) : [];
+}
+
 /**
  * Turn the features of an uploaded file into one AOI geometry.
  *
- * Keeps polygons only, unions several into one area, and normalizes ring order. Throws
+ * Keeps polygons only, unions several into one area, and normalizes ring order. When there
+ * are several polygons it also returns them as parts the user can pick from. Throws
  * UploadError with a plain-language message for empty files and files without polygons.
  * Coordinates must already be WGS84; callers check projections before calling this.
  */
@@ -57,7 +130,10 @@ export function aoiFromFeatures(
     throw new UploadError('The file has no shapes in it.');
   }
 
-  const polygons = geometries.flatMap(polygonsOf);
+  const polygonFeatures = features
+    .map((f) => ({ properties: f.properties, polygons: f.geometry ? polygonsOf(f.geometry) : [] }))
+    .filter((f) => f.polygons.length > 0);
+  const polygons = polygonFeatures.flatMap((f) => f.polygons);
   if (polygons.length === 0) {
     const types = [...new Set(geometries.map((g) => g.type))].join(', ');
     throw new UploadError(
@@ -87,7 +163,7 @@ export function aoiFromFeatures(
     }
   }
 
-  const geometry: AoiGeometry | null = ringsToGeoJson(geoJsonToRings(merged));
+  const geometry: AoiGeometry | null = normalize(merged);
   if (!geometry) throw new UploadError('The polygons in the file have no area.');
-  return { geometry, warnings: notes };
+  return { geometry, warnings: notes, parts: pickableParts(polygonFeatures, geometry) };
 }

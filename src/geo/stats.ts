@@ -20,6 +20,8 @@ export interface TrailSummary {
   /** Number of distinct trail names. */
   namedCount: number;
   totalKm: number;
+  /** Distinct hiking route names, alphabetical. */
+  routes: string[];
   byType: LengthGroup[];
   bySurface: LengthGroup[];
 }
@@ -66,6 +68,9 @@ export function summarizeTrails(trails: TrailFeature[], maxSurfaceGroups = 8): T
     count: trails.length,
     namedCount: names.size,
     totalKm: trails.reduce((sum, t) => sum + t.properties.length_km, 0),
+    routes: [...new Set(trails.flatMap((t) => t.properties.routes?.split('; ') ?? []))].sort(
+      (a, b) => a.localeCompare(b),
+    ),
     byType: group(
       trails,
       (t) => t.properties.highway,

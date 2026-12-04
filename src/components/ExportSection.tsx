@@ -13,7 +13,7 @@ interface ExportSectionProps {
   aoi: Aoi | null;
 }
 
-type Format = 'geojson' | 'shapefile';
+type Format = 'geojson' | 'shapefile' | 'kml';
 
 /** Step 4: download the filtered trails, optionally with the area boundary. */
 export function ExportSection({ trails, aoi }: ExportSectionProps) {
@@ -37,6 +37,13 @@ export function ExportSection({ trails, aoi }: ExportSectionProps) {
           buildGeoJsonExport(trails, boundary, now),
           `${base}.geojson`,
           'application/geo+json',
+        );
+      } else if (format === 'kml') {
+        const { buildKmlExport } = await import('../export/kmlExport');
+        saveFile(
+          buildKmlExport(trails, boundary, now),
+          `${base}.kml`,
+          'application/vnd.google-earth.kml+xml',
         );
       } else {
         const { buildShapefileZip } = await import('../export/shapefileExport');
@@ -85,6 +92,14 @@ export function ExportSection({ trails, aoi }: ExportSectionProps) {
           onClick={() => void download('shapefile')}
         >
           Shapefile (.zip)
+        </calcite-button>
+        <calcite-button
+          icon-start="download"
+          disabled={disabled}
+          loading={busy === 'kml'}
+          onClick={() => void download('kml')}
+        >
+          KML
         </calcite-button>
       </div>
       <div role="status" aria-live="polite">

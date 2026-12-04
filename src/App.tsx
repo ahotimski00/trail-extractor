@@ -6,6 +6,7 @@ import '@esri/calcite-components/components/calcite-navigation';
 import '@esri/calcite-components/components/calcite-navigation-logo';
 import { MAX_AOI_KM2, OSM_ATTRIBUTION, OSM_COPYRIGHT_URL, readConfig } from './config';
 import { AreaSection } from './components/AreaSection';
+import { ExportSection } from './components/ExportSection';
 import { FiltersSection } from './components/FiltersSection';
 import { StatsSection } from './components/StatsSection';
 import { QuerySection } from './components/QuerySection';
@@ -97,6 +98,9 @@ export function App() {
                 />
                 <StatsSection trails={visibleTrails} units={state.units} />
               </section>
+            )}
+            {state.trails && state.trails.length > 0 && visibleTrails && (
+              <ExportSection trails={visibleTrails} aoi={state.aoi} />
             )}
           </div>
           <footer slot="footer" className="attribution">

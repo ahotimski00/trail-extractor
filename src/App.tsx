@@ -12,6 +12,7 @@ import { UnitsToggle } from './components/UnitsToggle';
 import { TrailMap } from './map/TrailMap';
 import type { DrawTool, TrailMapHandle } from './map/TrailMap';
 import { appReducer, createInitialState } from './state/appState';
+import { useAoiUpload } from './state/useAoiUpload';
 import { useTrailQuery } from './state/useTrailQuery';
 import type { AoiGeometry } from './types/aoi';
 
@@ -21,6 +22,7 @@ export function App() {
   const [state, dispatch] = useReducer(appReducer, config.overpassUrl, createInitialState);
   const mapHandle = useRef<TrailMapHandle>(null);
   const { run, cancel } = useTrailQuery(state, dispatch);
+  const { upload, readFile, dismiss } = useAoiUpload(dispatch);
 
   const handleAoiDrawn = useCallback((geometry: AoiGeometry) => {
     dispatch({ type: 'aoi/set', source: 'draw', name: 'Drawn area', geometry });
@@ -56,7 +58,10 @@ export function App() {
             <AreaSection
               aoi={state.aoi}
               units={state.units}
+              upload={upload}
               onDraw={handleDraw}
+              onUpload={(file) => void readFile(file)}
+              onDismissUploadError={dismiss}
               onClear={handleClear}
             />
             <QuerySection

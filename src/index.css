@@ -124,3 +124,12 @@ body {
   width: 20rem;
   max-width: 80vw;
 }
+
+.upload-help {
+  margin-top: 0.5rem;
+}
+
+.area-source {
+  color: var(--calcite-color-text-3);
+  font-size: 0.8125rem;
+}

@@ -64,6 +64,7 @@ export function FiltersSection({
         {present.map((type) => (
           <calcite-label layout="inline" key={type} className="type-option">
             <calcite-checkbox
+              label={`Show ${TRAIL_STYLES[type].label.toLowerCase()} trails`}
               checked={!hidden.has(type)}
               oncalciteCheckboxChange={(event) => {
                 const next = new Set(hidden);
@@ -80,6 +81,7 @@ export function FiltersSection({
       </div>
       <calcite-label layout="inline" className="switch-label">
         <calcite-switch
+          label="Named trails only"
           checked={filters.namedOnly}
           oncalciteSwitchChange={(event) => onChange({ namedOnly: event.target.checked })}
         />

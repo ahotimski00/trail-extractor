@@ -9,6 +9,7 @@ import { AreaSection } from './components/AreaSection';
 import { ExportSection } from './components/ExportSection';
 import { FiltersSection } from './components/FiltersSection';
 import { StatsSection } from './components/StatsSection';
+import { TrailList } from './components/TrailList';
 import { QuerySection } from './components/QuerySection';
 import { SettingsMenu } from './components/SettingsMenu';
 import { UnitsToggle } from './components/UnitsToggle';
@@ -97,6 +98,11 @@ export function App() {
                   onReset={() => dispatch({ type: 'filters/reset' })}
                 />
                 <StatsSection trails={visibleTrails} units={state.units} />
+                <TrailList
+                  trails={visibleTrails}
+                  units={state.units}
+                  onShow={(ids) => void mapHandle.current?.showTrails(ids)}
+                />
               </section>
             )}
             {state.trails && state.trails.length > 0 && visibleTrails && (

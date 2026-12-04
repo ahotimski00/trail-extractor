@@ -9,6 +9,8 @@ import '@arcgis/map-components/components/arcgis-expand';
 import Graphic from '@arcgis/core/Graphic.js';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
 import { isAbortError } from '@arcgis/core/core/promiseUtils.js';
+import '@esri/calcite-components/components/calcite-alert';
+import { useMediaQuery } from '../components/useMediaQuery';
 import { INITIAL_CENTER, INITIAL_ZOOM, MAX_AOI_KM2 } from '../config';
 import { aoiAreaKm2 } from '../geo/area';
 import { formatAreaShort } from '../geo/format';
@@ -25,7 +27,13 @@ export type DrawTool = 'polygon' | 'rectangle';
 /** Imperative actions the side panel can trigger on the map. */
 export interface TrailMapHandle {
   startDrawing: (tool: DrawTool) => void;
+  /** Zoom to and highlight these OSM ways, and open the popup for the first. */
+  showTrails: (osmIds: number[]) => Promise<void>;
 }
+
+const ignoreAbort = (message: string) => (error: unknown) => {
+  if (!isAbortError(error)) console.warn(message, error);
+};
 
 interface TrailMapProps {
   hasApiKey: boolean;
@@ -55,7 +63,11 @@ export function TrailMap({
   onAoiDeleted,
   ref,
 }: TrailMapProps) {
-  const basemap = useMemo(() => createBasemap(hasApiKey), [hasApiKey]);
+  const [useKeyBasemap, setUseKeyBasemap] = useState(hasApiKey);
+  const basemap = useMemo(() => createBasemap(useKeyBasemap), [useKeyBasemap]);
+  const [basemapNotice, setBasemapNotice] = useState(false);
+  const narrow = useMediaQuery('(max-width: 900px)');
+  const highlight = useRef<{ remove: () => void } | null>(null);
   const aoiLayer = useMemo(() => new GraphicsLayer({ title: 'Area of interest' }), []);
   const trailLayer = useMemo(() => createTrailLayer(), []);
   // Layer edits run one after another so a quick second update can't interleave.
@@ -69,6 +81,26 @@ export function TrailMap({
     startDrawing: (tool) => {
       void sketchRef.current?.create(tool);
     },
+    showTrails: async (osmIds) => {
+      const mapEl = mapRef.current;
+      if (!mapEl || osmIds.length === 0) return;
+      const ids = osmIds.map((id) => `'${id}'`).join(',');
+      const { features } = await trailLayer.queryFeatures({
+        where: `osm_id IN (${ids})`,
+        returnGeometry: true,
+        outFields: ['*'],
+      });
+      if (features.length === 0) return;
+      highlight.current?.remove();
+      const layerView = await mapEl.whenLayerView(trailLayer);
+      highlight.current = layerView.highlight(features);
+      await mapEl.goTo(features).catch(ignoreAbort('Could not zoom to trail'));
+      const first = features[0]!;
+      const location = first.geometry?.extent?.center ?? undefined;
+      await mapEl
+        .openPopup({ features: [first], location })
+        .catch(ignoreAbort('Could not open popup'));
+    },
   }));
 
   const handleViewReady = useCallback(() => {
@@ -78,6 +110,22 @@ export function TrailMap({
     if (!mapEl.map.layers.includes(aoiLayer)) mapEl.map.add(aoiLayer);
     setViewReady(true);
   }, [aoiLayer, trailLayer]);
+
+  // An invalid, expired or wrongly restricted API key makes the keyed basemap fail to load
+  // (and the view never becomes ready). Fall back to OpenStreetMap tiles and say so.
+  useEffect(() => {
+    if (!useKeyBasemap) return;
+    let current = true;
+    basemap.load().catch((error: unknown) => {
+      if (!current || isAbortError(error)) return;
+      console.warn('ArcGIS basemap failed to load; using OpenStreetMap tiles', error);
+      setUseKeyBasemap(false);
+      setBasemapNotice(true);
+    });
+    return () => {
+      current = false;
+    };
+  }, [basemap, useKeyBasemap]);
 
   const liveArea = (graphic: Graphic | null | undefined) => {
     const geometry = sdkToGeoJson(graphic?.geometry);
@@ -129,9 +177,7 @@ export function TrailMap({
     aoiLayer.removeAll();
     const graphic = new Graphic({ geometry: geoJsonToSdk(aoi.geometry), symbol });
     aoiLayer.add(graphic);
-    mapRef.current?.goTo(graphic).catch((error: unknown) => {
-      if (!isAbortError(error)) console.warn('Could not zoom to area', error);
-    });
+    mapRef.current?.goTo(graphic).catch(ignoreAbort('Could not zoom to area'));
   }, [aoi, aoiLayer, viewReady]);
 
   // Push trails from React state into the map.
@@ -173,13 +219,33 @@ export function TrailMap({
           onarcgisUpdate={handleUpdate}
           onarcgisDelete={onAoiDeleted}
         />
-        <arcgis-scale-bar slot="bottom-left" unit="dual" />
+        {/* On narrow screens the docked popup sits where the scale bar would. */}
+        {!narrow && <arcgis-scale-bar slot="bottom-left" unit="dual" />}
         {trails && trails.length > 0 && (
-          <arcgis-expand slot="bottom-right" expanded expandIcon="legend" label="Legend">
+          <arcgis-expand
+            slot="bottom-right"
+            mode="floating"
+            expanded={!narrow}
+            expandIcon="legend"
+            label="Legend"
+          >
             <arcgis-legend layerInfos={[{ layer: trailLayer, title: 'Trail type' }]} />
           </arcgis-expand>
         )}
       </arcgis-map>
+      <calcite-alert
+        open={basemapNotice}
+        kind="warning"
+        icon="layer-basemap"
+        label="Basemap notice"
+        autoClose
+        placement="bottom"
+        oncalciteAlertClose={() => setBasemapNotice(false)}
+      >
+        <div slot="message">
+          The ArcGIS basemap could not load, so the map is showing OpenStreetMap instead.
+        </div>
+      </calcite-alert>
       {liveAreaKm2 !== null && (
         // Visual only: the final area is announced by the side panel's status region.
         <div className={`area-chip${overLimit ? ' area-chip--over' : ''}`} aria-hidden="true">

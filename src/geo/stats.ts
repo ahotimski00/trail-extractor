@@ -81,3 +81,26 @@ export function summarizeTrails(trails: TrailFeature[], maxSurfaceGroups = 8): T
     ),
   };
 }
+
+export interface NamedTrail {
+  name: string;
+  km: number;
+  osmIds: number[];
+}
+
+/**
+ * Named trails with their segments merged (OSM often splits one trail into many ways),
+ * sorted by name. Used for the keyboard-friendly trail list.
+ */
+export function namedTrails(trails: TrailFeature[]): NamedTrail[] {
+  const byName = new Map<string, NamedTrail>();
+  for (const t of trails) {
+    const name = t.properties.name;
+    if (name === null) continue;
+    const entry = byName.get(name) ?? { name, km: 0, osmIds: [] };
+    entry.km += t.properties.length_km;
+    entry.osmIds.push(t.properties.osm_id);
+    byName.set(name, entry);
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+}

@@ -239,3 +239,61 @@ body {
   font-size: 0.75rem;
   margin-top: 0.75rem;
 }
+
+.trail-list {
+  margin-top: 0.75rem;
+}
+
+.trail-list summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.trail-list ul {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.trail-list-item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.trail-list-item:hover {
+  background: var(--calcite-color-foreground-2);
+}
+
+.trail-list-item:focus-visible {
+  outline: 2px solid var(--calcite-color-brand);
+  outline-offset: -2px;
+}
+
+.trail-list-length {
+  color: var(--calcite-color-text-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablet widths: a narrower panel leaves room for the map. */
+@media (max-width: 900px) {
+  calcite-shell-panel {
+    --calcite-shell-panel-width: 320px;
+    --calcite-shell-panel-min-width: 300px;
+  }
+
+  .type-list {
+    grid-template-columns: 1fr;
+  }
+}

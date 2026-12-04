@@ -63,6 +63,7 @@ export function ExportSection({ trails, aoi }: ExportSectionProps) {
       </p>
       <calcite-label layout="inline">
         <calcite-checkbox
+          label="Include the area boundary"
           checked={includeAoi}
           oncalciteCheckboxChange={(event) => setIncludeAoi(event.target.checked)}
         />

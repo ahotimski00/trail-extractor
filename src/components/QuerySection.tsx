@@ -51,6 +51,7 @@ export function QuerySection({
       </p>
       <calcite-label layout="inline" className="switch-label">
         <calcite-switch
+          label="Include tracks"
           checked={includeTracks}
           oncalciteSwitchChange={(event) => onIncludeTracksChange(event.target.checked)}
         />

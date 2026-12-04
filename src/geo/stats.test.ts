@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldSmallGroups, lineLengthKm, summarizeTrails } from './stats';
+import { foldSmallGroups, lineLengthKm, namedTrails, summarizeTrails } from './stats';
 import { filterTrails } from '../state/filters';
 import type { TrailFeature, TrailType } from '../types/trails';
 
@@ -109,5 +109,14 @@ describe('filterTrails', () => {
     const filtered = filterTrails(trails, { hiddenTypes: ['bridleway'], namedOnly: true });
     expect(filtered.map((t) => t.properties.osm_id)).toEqual([1, 2, 3]);
     expect(summarizeTrails(filtered).totalKm).toBeCloseTo(6.5, 6);
+  });
+});
+
+describe('namedTrails', () => {
+  it('merges segments that share a name and skips unnamed ones', () => {
+    expect(namedTrails(trails)).toEqual([
+      { name: 'Loop', km: 1.5, osmIds: [3] },
+      { name: 'Ridge Trail', km: 5, osmIds: [1, 2] },
+    ]);
   });
 });

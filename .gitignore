@@ -1,0 +1,20 @@
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.DS_Store
+
+# Local environment (API keys)
+.env
+.env.local
+.env.*.local
+
+# Local working notes
+NOTES.md
+CLAUDE.md
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+

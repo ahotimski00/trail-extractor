@@ -1,0 +1,25 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--calcite-font-family, 'Avenir Next', system-ui, sans-serif);
+}
+
+.trail-map {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.panel-body {
+  padding: 0.75rem 1rem;
+}
+
+.attribution {
+  font-size: 0.75rem;
+  padding: 0.5rem 1rem;
+}

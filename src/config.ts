@@ -6,6 +6,14 @@ export const MAX_AOI_KM2 = 2500;
 /** Default public Overpass API endpoint. */
 export const DEFAULT_OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 
+/**
+ * Overpass servers offered in Settings. Only servers that answered a test query from a
+ * browser are listed; anything else can be entered as a custom URL.
+ */
+export const OVERPASS_SERVERS: { label: string; url: string }[] = [
+  { label: 'overpass-api.de (main public server)', url: DEFAULT_OVERPASS_URL },
+];
+
 /** Where the map opens: Mount Desert Island, Maine. */
 export const INITIAL_CENTER: [number, number] = [-68.25, 44.34];
 export const INITIAL_ZOOM = 11;

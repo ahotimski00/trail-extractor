@@ -4,6 +4,8 @@ import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
 import '@arcgis/map-components/components/arcgis-scale-bar';
 import '@arcgis/map-components/components/arcgis-sketch';
+import '@arcgis/map-components/components/arcgis-legend';
+import '@arcgis/map-components/components/arcgis-expand';
 import Graphic from '@arcgis/core/Graphic.js';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
 import { isAbortError } from '@arcgis/core/core/promiseUtils.js';
@@ -11,10 +13,12 @@ import { INITIAL_CENTER, INITIAL_ZOOM, MAX_AOI_KM2 } from '../config';
 import { aoiAreaKm2 } from '../geo/area';
 import { formatAreaShort } from '../geo/format';
 import type { Aoi, AoiGeometry } from '../types/aoi';
+import type { TrailFeature } from '../types/trails';
 import type { UnitSystem } from '../types/units';
 import { createBasemap } from './basemap';
 import { geoJsonToSdk, sdkToGeoJson } from './geometry';
 import { AOI_SYMBOL, AOI_TOO_LARGE_SYMBOL } from './symbols';
+import { createTrailLayer, replaceTrails } from './trailLayer';
 
 export type DrawTool = 'polygon' | 'rectangle';
 
@@ -26,6 +30,8 @@ export interface TrailMapHandle {
 interface TrailMapProps {
   hasApiKey: boolean;
   aoi: Aoi | null;
+  /** Trails to show (already filtered), or null before a search. */
+  trails: TrailFeature[] | null;
   units: UnitSystem;
   onAoiDrawn: (geometry: AoiGeometry) => void;
   onAoiDeleted: () => void;
@@ -40,9 +46,20 @@ type UpdateEvent = HTMLArcgisSketchElement['arcgisUpdate'];
  * user drawing flows out through callbacks. The map never holds app state of its own
  * beyond what the SDK needs to draw.
  */
-export function TrailMap({ hasApiKey, aoi, units, onAoiDrawn, onAoiDeleted, ref }: TrailMapProps) {
+export function TrailMap({
+  hasApiKey,
+  aoi,
+  trails,
+  units,
+  onAoiDrawn,
+  onAoiDeleted,
+  ref,
+}: TrailMapProps) {
   const basemap = useMemo(() => createBasemap(hasApiKey), [hasApiKey]);
   const aoiLayer = useMemo(() => new GraphicsLayer({ title: 'Area of interest' }), []);
+  const trailLayer = useMemo(() => createTrailLayer(), []);
+  // Layer edits run one after another so a quick second update can't interleave.
+  const editQueue = useRef<Promise<void>>(Promise.resolve());
   const mapRef = useRef<HTMLArcgisMapElement>(null);
   const sketchRef = useRef<HTMLArcgisSketchElement>(null);
   const [viewReady, setViewReady] = useState(false);
@@ -57,9 +74,10 @@ export function TrailMap({ hasApiKey, aoi, units, onAoiDrawn, onAoiDeleted, ref 
   const handleViewReady = useCallback(() => {
     const mapEl = mapRef.current;
     if (!mapEl?.map) return;
+    if (!mapEl.map.layers.includes(trailLayer)) mapEl.map.add(trailLayer);
     if (!mapEl.map.layers.includes(aoiLayer)) mapEl.map.add(aoiLayer);
     setViewReady(true);
-  }, [aoiLayer]);
+  }, [aoiLayer, trailLayer]);
 
   const liveArea = (graphic: Graphic | null | undefined) => {
     const geometry = sdkToGeoJson(graphic?.geometry);
@@ -116,6 +134,15 @@ export function TrailMap({ hasApiKey, aoi, units, onAoiDrawn, onAoiDeleted, ref 
     });
   }, [aoi, aoiLayer, viewReady]);
 
+  // Push trails from React state into the map.
+  useEffect(() => {
+    if (!viewReady) return;
+    const next = trails ?? [];
+    editQueue.current = editQueue.current
+      .then(() => replaceTrails(trailLayer, next))
+      .catch((error: unknown) => console.error('Could not update trails on the map', error));
+  }, [trails, trailLayer, viewReady]);
+
   const overLimit = liveAreaKm2 !== null && liveAreaKm2 > MAX_AOI_KM2;
 
   return (
@@ -147,6 +174,11 @@ export function TrailMap({ hasApiKey, aoi, units, onAoiDrawn, onAoiDeleted, ref 
           onarcgisDelete={onAoiDeleted}
         />
         <arcgis-scale-bar slot="bottom-left" unit="dual" />
+        {trails && trails.length > 0 && (
+          <arcgis-expand slot="bottom-right" expanded expandIcon="legend" label="Legend">
+            <arcgis-legend layerInfos={[{ layer: trailLayer, title: 'Trail type' }]} />
+          </arcgis-expand>
+        )}
       </arcgis-map>
       {liveAreaKm2 !== null && (
         // Visual only: the final area is announced by the side panel's status region.

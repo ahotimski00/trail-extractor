@@ -4,25 +4,31 @@ import '@esri/calcite-components/components/calcite-shell-panel';
 import '@esri/calcite-components/components/calcite-panel';
 import '@esri/calcite-components/components/calcite-navigation';
 import '@esri/calcite-components/components/calcite-navigation-logo';
-import { OSM_ATTRIBUTION, OSM_COPYRIGHT_URL, readConfig } from './config';
+import { MAX_AOI_KM2, OSM_ATTRIBUTION, OSM_COPYRIGHT_URL, readConfig } from './config';
 import { AreaSection } from './components/AreaSection';
+import { QuerySection } from './components/QuerySection';
+import { SettingsMenu } from './components/SettingsMenu';
 import { UnitsToggle } from './components/UnitsToggle';
 import { TrailMap } from './map/TrailMap';
 import type { DrawTool, TrailMapHandle } from './map/TrailMap';
-import { appReducer, initialState } from './state/appState';
+import { appReducer, createInitialState } from './state/appState';
+import { useTrailQuery } from './state/useTrailQuery';
 import type { AoiGeometry } from './types/aoi';
 
 const config = readConfig(import.meta.env);
 
 export function App() {
-  const [state, dispatch] = useReducer(appReducer, initialState);
+  const [state, dispatch] = useReducer(appReducer, config.overpassUrl, createInitialState);
   const mapHandle = useRef<TrailMapHandle>(null);
+  const { run, cancel } = useTrailQuery(state, dispatch);
 
   const handleAoiDrawn = useCallback((geometry: AoiGeometry) => {
     dispatch({ type: 'aoi/set', source: 'draw', name: 'Drawn area', geometry });
   }, []);
   const handleClear = useCallback(() => dispatch({ type: 'aoi/clear' }), []);
   const handleDraw = useCallback((tool: DrawTool) => mapHandle.current?.startDrawing(tool), []);
+
+  const canSearch = state.aoi !== null && state.aoi.areaKm2 <= MAX_AOI_KM2;
 
   return (
     <calcite-shell>
@@ -38,6 +44,10 @@ export function App() {
             units={state.units}
             onChange={(units) => dispatch({ type: 'units/set', units })}
           />
+          <SettingsMenu
+            overpassUrl={state.overpassUrl}
+            onOverpassUrlChange={(url) => dispatch({ type: 'overpass/set', url })}
+          />
         </div>
       </calcite-navigation>
       <calcite-shell-panel slot="panel-start" width="l">
@@ -48,6 +58,17 @@ export function App() {
               units={state.units}
               onDraw={handleDraw}
               onClear={handleClear}
+            />
+            <QuerySection
+              canSearch={canSearch}
+              query={state.query}
+              trailCount={state.trails?.length ?? null}
+              includeTracks={state.includeTracks}
+              onIncludeTracksChange={(includeTracks) =>
+                dispatch({ type: 'tracks/set', includeTracks })
+              }
+              onSearch={() => void run()}
+              onCancel={cancel}
             />
           </div>
           <footer slot="footer" className="attribution">
@@ -62,6 +83,7 @@ export function App() {
         ref={mapHandle}
         hasApiKey={config.arcgisApiKey !== null}
         aoi={state.aoi}
+        trails={state.trails}
         units={state.units}
         onAoiDrawn={handleAoiDrawn}
         onAoiDeleted={handleClear}

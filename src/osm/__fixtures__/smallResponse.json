@@ -1,0 +1,66 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API (hand-written test fixture)",
+  "osm3s": {
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 1001,
+      "bounds": { "minlat": 44.35, "minlon": -68.25, "maxlat": 44.36, "maxlon": -68.24 },
+      "geometry": [
+        { "lat": 44.35, "lon": -68.25 },
+        { "lat": 44.355, "lon": -68.245 },
+        { "lat": 44.36, "lon": -68.24 }
+      ],
+      "tags": {
+        "highway": "path",
+        "name": "Ridge Trail",
+        "surface": "rock",
+        "sac_scale": "mountain_hiking",
+        "trail_visibility": "good"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1002,
+      "geometry": [
+        { "lat": 44.34, "lon": -68.26 },
+        { "lat": 44.341, "lon": -68.259 }
+      ],
+      "tags": { "highway": "steps", "name": "  ", "access": "yes" }
+    },
+    {
+      "type": "way",
+      "id": 1003,
+      "geometry": [{ "lat": 44.33, "lon": -68.2 }, null, { "lat": 44.331, "lon": -68.21 }],
+      "tags": { "highway": "track", "surface": "gravel" }
+    },
+    {
+      "type": "way",
+      "id": 1004,
+      "geometry": [{ "lat": 44.33, "lon": -68.2 }],
+      "tags": { "highway": "footway" }
+    },
+    {
+      "type": "way",
+      "id": 1005,
+      "geometry": [
+        { "lat": 44.33, "lon": -68.2 },
+        { "lat": 44.34, "lon": -68.2 }
+      ],
+      "tags": { "highway": "residential", "name": "Main Street" }
+    },
+    { "type": "node", "id": 7, "lat": 44.3, "lon": -68.2 },
+    {
+      "type": "way",
+      "id": 1001,
+      "geometry": [
+        { "lat": 44.35, "lon": -68.25 },
+        { "lat": 44.36, "lon": -68.24 }
+      ],
+      "tags": { "highway": "path", "name": "Ridge Trail (duplicate from a second poly clause)" }
+    }
+  ]
+}

@@ -9,10 +9,6 @@ coverage
 .env.local
 .env.*.local
 
-# Local working notes
-NOTES.md
-CLAUDE.md
-
 # Editor
 .vscode/*
 !.vscode/extensions.json

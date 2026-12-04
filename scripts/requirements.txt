@@ -1,0 +1,4 @@
+# For scripts/build_sample.py only (the web app does not use Python).
+geopandas>=1.0
+pyogrio>=0.9
+requests>=2.31

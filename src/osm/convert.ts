@@ -1,4 +1,5 @@
-import type { Position } from 'geojson';
+import type { LineString, Position } from 'geojson';
+import { lineLengthKm } from '../geo/stats';
 import { TRAIL_TYPES } from '../types/trails';
 import type { TrailCollection, TrailFeature, TrailType } from '../types/trails';
 
@@ -60,10 +61,11 @@ export function overpassToGeoJson(response: unknown): TrailCollection {
     if (coordinates.length < 2) continue;
 
     seen.add(element.id);
+    const geometry: LineString = { type: 'LineString', coordinates };
     features.push({
       type: 'Feature',
       id: element.id,
-      geometry: { type: 'LineString', coordinates },
+      geometry,
       properties: {
         osm_id: element.id,
         name: tag(tags, 'name'),
@@ -72,6 +74,7 @@ export function overpassToGeoJson(response: unknown): TrailCollection {
         access: tag(tags, 'access'),
         sac_scale: tag(tags, 'sac_scale'),
         trail_visibility: tag(tags, 'trail_visibility'),
+        length_km: lineLengthKm(geometry),
       },
     });
   }

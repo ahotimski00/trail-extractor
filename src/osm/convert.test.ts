@@ -21,7 +21,7 @@ describe('overpassToGeoJson', () => {
   });
 
   it('keeps the selected tags and uses null for missing or blank ones', () => {
-    expect(result.features[0]!.properties).toEqual({
+    expect(result.features[0]!.properties).toMatchObject({
       osm_id: 1001,
       name: 'Ridge Trail',
       highway: 'path',
@@ -32,6 +32,11 @@ describe('overpassToGeoJson', () => {
     });
     expect(result.features[1]!.properties.name).toBeNull();
     expect(result.features[1]!.properties.access).toBe('yes');
+  });
+
+  it('records each way’s length in kilometers', () => {
+    expect(result.features[0]!.properties.length_km).toBeGreaterThan(1);
+    expect(result.features[0]!.properties.length_km).toBeLessThan(2);
   });
 
   it('skips null geometry entries', () => {

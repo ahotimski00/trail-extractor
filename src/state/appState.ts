@@ -1,6 +1,8 @@
 import type { Aoi, AoiGeometry, AoiSource } from '../types/aoi';
 import type { TrailFeature } from '../types/trails';
 import type { UnitSystem } from '../types/units';
+import { NO_FILTERS } from './filters';
+import type { TrailFilters } from './filters';
 import { aoiAreaKm2 } from '../geo/area';
 
 export type QueryState =
@@ -21,6 +23,7 @@ export interface AppState {
   query: QueryState;
   /** Trails clipped to the current AOI, or null before a search has finished. */
   trails: TrailFeature[] | null;
+  filters: TrailFilters;
 }
 
 export type AppAction =
@@ -40,7 +43,9 @@ export type AppAction =
   | { type: 'query/success'; aoiId: number; includeTracks: boolean; trails: TrailFeature[] }
   | { type: 'query/busy'; message: string }
   | { type: 'query/error'; message: string }
-  | { type: 'query/cancelled' };
+  | { type: 'query/cancelled' }
+  | { type: 'filters/set'; filters: Partial<TrailFilters> }
+  | { type: 'filters/reset' };
 
 export function createInitialState(overpassUrl: string): AppState {
   return {
@@ -51,6 +56,7 @@ export function createInitialState(overpassUrl: string): AppState {
     overpassUrl,
     query: { status: 'idle' },
     trails: null,
+    filters: NO_FILTERS,
   };
 }
 
@@ -105,5 +111,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, query: { status: 'error', message: action.message } };
     case 'query/cancelled':
       return { ...state, query: { status: 'cancelled' } };
+    case 'filters/set':
+      return { ...state, filters: { ...state.filters, ...action.filters } };
+    case 'filters/reset':
+      return { ...state, filters: NO_FILTERS };
   }
 }

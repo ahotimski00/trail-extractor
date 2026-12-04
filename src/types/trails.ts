@@ -13,6 +13,8 @@ export interface TrailProperties {
   access: string | null;
   sac_scale: string | null;
   trail_visibility: string | null;
+  /** Length inside the AOI in kilometers (spherical, via Turf). */
+  length_km: number;
 }
 
 /** Clipped trails can be split into several pieces, hence MultiLineString. */

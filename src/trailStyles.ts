@@ -4,7 +4,11 @@ export type DashStyle = 'solid' | 'dash' | 'short-dash' | 'dot' | 'long-dash' | 
 
 export interface TrailStyle {
   label: string;
-  /** Okabe-Ito colors: distinguishable with common color vision deficiencies. */
+  /**
+   * Okabe-Ito based colors (steps uses purple in place of black), checked for color vision
+   * deficiency separation. Two pairs are close for some readers, so dash patterns and text
+   * labels always carry the type as well.
+   */
   color: string;
   /** Dash patterns differ too, so type never depends on color alone. */
   dash: DashStyle;
@@ -16,7 +20,7 @@ export const TRAIL_STYLES: Record<TrailType, TrailStyle> = {
   footway: { label: 'Footway', color: '#CC79A7', dash: 'short-dash' },
   bridleway: { label: 'Bridleway', color: '#0072B2', dash: 'long-dash' },
   cycleway: { label: 'Cycleway', color: '#009E73', dash: 'dash-dot' },
-  steps: { label: 'Steps', color: '#000000', dash: 'dot' },
+  steps: { label: 'Steps', color: '#6A3D9A', dash: 'dot' },
   track: { label: 'Track', color: '#E69F00', dash: 'dash' },
 };
 
@@ -29,3 +33,6 @@ export const SAC_SCALE_LABELS: Record<string, string> = {
   demanding_alpine_hiking: 'T5 Demanding alpine hiking',
   difficult_alpine_hiking: 'T6 Difficult alpine hiking',
 };
+
+/** Single-series bar color for charts that are not split by trail type. */
+export const NEUTRAL_BAR_COLOR = '#5B6770';

@@ -2,6 +2,7 @@ import { bbox as turfBbox, booleanPointInPolygon } from '@turf/turf';
 import type { Position } from 'geojson';
 import type { AoiGeometry } from '../types/aoi';
 import type { TrailFeature, TrailGeometry } from '../types/trails';
+import { lineLengthKm } from './stats';
 
 type BBox = [number, number, number, number];
 
@@ -119,7 +120,8 @@ const linesOf = (geometry: TrailGeometry): Position[][] =>
 
 /**
  * Clip trails to the exact AOI. Trails cut into several pieces become MultiLineStrings;
- * trails entirely outside are dropped. Properties are kept unchanged.
+ * trails entirely outside are dropped. Clipped trails get their length recomputed; other
+ * properties are kept unchanged.
  */
 export function clipTrailsToAoi(trails: TrailFeature[], aoi: AoiGeometry): TrailFeature[] {
   const segments = boundarySegments(aoi);
@@ -130,11 +132,20 @@ export function clipTrailsToAoi(trails: TrailFeature[], aoi: AoiGeometry): Trail
     if (!overlaps(pointsBBox(lines.flat()), aoiBox)) continue;
     const pieces = lines.flatMap((line) => clipLine(line, aoi, segments));
     if (pieces.length === 0) continue;
+    const unchanged = pieces.length === lines.length && pieces.every((p, i) => p === lines[i]);
+    if (unchanged) {
+      result.push(trail);
+      continue;
+    }
     const geometry: TrailGeometry =
       pieces.length === 1
         ? { type: 'LineString', coordinates: pieces[0]! }
         : { type: 'MultiLineString', coordinates: pieces };
-    result.push({ ...trail, geometry });
+    result.push({
+      ...trail,
+      geometry,
+      properties: { ...trail.properties, length_km: lineLengthKm(geometry) },
+    });
   }
   return result;
 }

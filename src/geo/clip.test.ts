@@ -24,6 +24,7 @@ const trail = (coordinates: Position[], id = 1): TrailFeature => ({
     access: null,
     sac_scale: null,
     trail_visibility: null,
+    length_km: 999,
   },
 });
 
@@ -157,6 +158,21 @@ describe('clipTrailsToAoi', () => {
       [1, 'LineString'],
       [2, 'MultiLineString'],
     ]);
+  });
+
+  it('recomputes the length of clipped trails and keeps it for untouched ones', () => {
+    const inside = trail([
+      [1, 1],
+      [2, 2],
+    ]);
+    const crossing = trail([
+      [-1, 5],
+      [1, 5],
+    ]);
+    const [a, b] = clipTrailsToAoi([inside, crossing], square);
+    expect(a).toBe(inside);
+    // 1 degree of longitude at 5 degrees north is about 110.8 km on Turf's sphere.
+    expect(b!.properties.length_km).toBeCloseTo(110.8, 0);
   });
 
   it('clips against every part of a MultiPolygon AOI', () => {

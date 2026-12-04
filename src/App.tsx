@@ -1,4 +1,4 @@
-import { useCallback, useReducer, useRef } from 'react';
+import { useCallback, useMemo, useReducer, useRef } from 'react';
 import '@esri/calcite-components/components/calcite-shell';
 import '@esri/calcite-components/components/calcite-shell-panel';
 import '@esri/calcite-components/components/calcite-panel';
@@ -6,12 +6,15 @@ import '@esri/calcite-components/components/calcite-navigation';
 import '@esri/calcite-components/components/calcite-navigation-logo';
 import { MAX_AOI_KM2, OSM_ATTRIBUTION, OSM_COPYRIGHT_URL, readConfig } from './config';
 import { AreaSection } from './components/AreaSection';
+import { FiltersSection } from './components/FiltersSection';
+import { StatsSection } from './components/StatsSection';
 import { QuerySection } from './components/QuerySection';
 import { SettingsMenu } from './components/SettingsMenu';
 import { UnitsToggle } from './components/UnitsToggle';
 import { TrailMap } from './map/TrailMap';
 import type { DrawTool, TrailMapHandle } from './map/TrailMap';
 import { appReducer, createInitialState } from './state/appState';
+import { filterTrails } from './state/filters';
 import { useAoiUpload } from './state/useAoiUpload';
 import { useTrailQuery } from './state/useTrailQuery';
 import type { AoiGeometry } from './types/aoi';
@@ -31,6 +34,11 @@ export function App() {
   const handleDraw = useCallback((tool: DrawTool) => mapHandle.current?.startDrawing(tool), []);
 
   const canSearch = state.aoi !== null && state.aoi.areaKm2 <= MAX_AOI_KM2;
+  // The single filtered list: the map, the stats and the downloads all read this.
+  const visibleTrails = useMemo(
+    () => (state.trails ? filterTrails(state.trails, state.filters) : null),
+    [state.trails, state.filters],
+  );
 
   return (
     <calcite-shell>
@@ -75,6 +83,21 @@ export function App() {
               onSearch={() => void run()}
               onCancel={cancel}
             />
+            {state.trails && state.trails.length > 0 && visibleTrails && (
+              <section className="panel-section" aria-labelledby="results-heading">
+                <h2 id="results-heading" className="section-heading">
+                  3. Results
+                </h2>
+                <FiltersSection
+                  trails={state.trails}
+                  shownCount={visibleTrails.length}
+                  filters={state.filters}
+                  onChange={(filters) => dispatch({ type: 'filters/set', filters })}
+                  onReset={() => dispatch({ type: 'filters/reset' })}
+                />
+                <StatsSection trails={visibleTrails} units={state.units} />
+              </section>
+            )}
           </div>
           <footer slot="footer" className="attribution">
             Trail data{' '}
@@ -88,7 +111,7 @@ export function App() {
         ref={mapHandle}
         hasApiKey={config.arcgisApiKey !== null}
         aoi={state.aoi}
-        trails={state.trails}
+        trails={visibleTrails}
         units={state.units}
         onAoiDrawn={handleAoiDrawn}
         onAoiDeleted={handleClear}

@@ -30,6 +30,7 @@ const FIELDS = [
   new Field({ name: 'access', type: 'string', alias: 'Access' }),
   new Field({ name: 'sac_scale', type: 'string', alias: 'Difficulty', domain: sacDomain }),
   new Field({ name: 'trail_visibility', type: 'string', alias: 'Trail visibility' }),
+  new Field({ name: 'length_km', type: 'double', alias: 'Length in area (km)' }),
 ];
 
 const lineSymbol = (type: TrailType) =>
@@ -61,6 +62,12 @@ const popupTemplate = new PopupTemplate({
       expression:
         'IIf(IsEmpty($feature.name), "Unnamed " + Lower(DomainName($feature, "highway")), $feature.name)',
     },
+    {
+      name: 'length',
+      title: 'Length in area',
+      expression:
+        'Text($feature.length_km / 1.609344, "#,##0.00") + " mi (" + Text($feature.length_km, "#,##0.00") + " km)"',
+    },
     { name: 'surface', title: 'Surface', expression: tagOrNote('surface') },
     { name: 'access', title: 'Access', expression: tagOrNote('access') },
     {
@@ -75,6 +82,7 @@ const popupTemplate = new PopupTemplate({
       type: 'fields',
       fieldInfos: [
         { fieldName: 'highway', label: 'Type' },
+        { fieldName: 'expression/length', label: 'Length in area' },
         { fieldName: 'expression/surface', label: 'Surface' },
         { fieldName: 'expression/access', label: 'Access' },
         { fieldName: 'expression/sac_scale', label: 'Difficulty (SAC scale)' },

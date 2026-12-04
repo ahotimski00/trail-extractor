@@ -133,3 +133,109 @@ body {
   color: var(--calcite-color-text-3);
   font-size: 0.8125rem;
 }
+
+.filters {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.subheading {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.type-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 0.75rem;
+}
+
+.type-option {
+  --calcite-label-margin-bottom: 0.25rem;
+}
+
+.type-swatch {
+  flex: none;
+}
+
+.type-count {
+  color: var(--calcite-color-text-3);
+  font-size: 0.75rem;
+  margin-inline-start: auto;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.75rem;
+  background: var(--calcite-color-foreground-2);
+  border-radius: 4px;
+}
+
+.stat-value {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  color: var(--calcite-color-text-2);
+  font-size: 0.75rem;
+}
+
+.chart {
+  margin: 0.75rem 0 0;
+}
+
+.chart-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.chart-canvas {
+  position: relative;
+  width: 100%;
+}
+
+.chart-table summary {
+  cursor: pointer;
+  color: var(--calcite-color-text-2);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+
+.chart-table th,
+.chart-table td {
+  text-align: left;
+  padding: 0.125rem 0.25rem;
+  border-bottom: 1px solid var(--calcite-color-border-3);
+  font-weight: normal;
+}
+
+.chart-table thead th {
+  font-weight: 600;
+}
+
+.fine-print {
+  font-size: 0.75rem;
+  margin-top: 0.75rem;
+}
